@@ -20,18 +20,23 @@ public final class ObjReader {
     private ObjReader() {}
 
     public static Model read(Path path) throws IOException {
-        ObjReader parser = new ObjReader();
         try (BufferedReader input = Files.newBufferedReader(path)) {
-            int lineNumber = 0;
-            String line;
-            while ((line = input.readLine()) != null) {
-                lineNumber++;
-                if (lineNumber == 1 && line.startsWith("\uFEFF")) line = line.substring(1);
-                try {
-                    parser.readLine(line.strip());
-                } catch (IllegalArgumentException ex) {
-                    throw new IOException("Строка " + lineNumber + ". " + ex.getMessage(), ex);
-                }
+            return read(input);
+        }
+    }
+
+    /** The caller owns the reader. */
+    public static Model read(BufferedReader input) throws IOException {
+        ObjReader parser = new ObjReader();
+        int lineNumber = 0;
+        String line;
+        while ((line = input.readLine()) != null) {
+            lineNumber++;
+            if (lineNumber == 1 && line.startsWith("\uFEFF")) line = line.substring(1);
+            try {
+                parser.readLine(line.strip());
+            } catch (IllegalArgumentException ex) {
+                throw new IOException("Строка " + lineNumber + ". " + ex.getMessage(), ex);
             }
         }
         return new Model(parser.entries);
